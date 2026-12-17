@@ -2,6 +2,7 @@
 
 Android music player and live spectrum visualizer, built as one Java project with no external libraries.
 
+![Prism Void demo](docs/demo.gif)
 Prism Void is the standalone test build that runs next to **Prism Player** (different `applicationId`,
 `dev.prism.void`): no VisBridge helper, the spectrum of any app comes from `Visualizer(0)` on the global mix,
 with an optional `AudioPlaybackCapture` fallback.
