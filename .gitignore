@@ -1,0 +1,11 @@
+# build output
+build/
+.gradle/
+*.apk
+*.idsig
+# local machine files
+local.properties
+keystore.properties
+*.jks
+# session notes
+HANDOFF.md
