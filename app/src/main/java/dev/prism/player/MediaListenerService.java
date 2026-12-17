@@ -33,7 +33,6 @@ public class MediaListenerService extends NotificationListenerService
     @Override
     public void onListenerConnected() {
         instance = this;
-        if (!BuildVariant.VOID) VisBridge.keepAlive();
         sessions = (MediaSessionManager) getSystemService(MEDIA_SESSION_SERVICE);
         try {
             sessions.addOnActiveSessionsChangedListener(this, new ComponentName(this, MediaListenerService.class));

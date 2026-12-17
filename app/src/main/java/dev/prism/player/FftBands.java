@@ -1,10 +1,8 @@
 package dev.prism.player;
 
 /**
- * Visualizer FFT frame -> 24 bands with the same mapping VisBridge uses
- * (45 Hz - 14 kHz log-spaced, peak+mean, treble tilt, AGC and smoothing), so a
- * standalone spectrum looks exactly like the one streamed by VisBridge.
- * One instance per source (own player, global mix).
+ * Visualizer FFT frame -> 24 bands: 45 Hz - 14 kHz log-spaced, peak+mean,
+ * treble tilt, AGC and smoothing. One instance per source.
  */
 final class FftBands {
 

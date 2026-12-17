@@ -16,7 +16,7 @@ import android.view.View;
 
 /**
  * The spectrum behind everything: bars, wave, ribbon, dots or a radial ring,
- * fed by VisBridge (any app) or the Visualizer (our own playback).
+ * fed by the Visualizer (the global mix or our own playback).
  */
 public class SpectrumView extends View {
 

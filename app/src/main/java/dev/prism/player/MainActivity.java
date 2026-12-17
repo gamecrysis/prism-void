@@ -76,9 +76,7 @@ public class MainActivity extends Activity {
     private android.widget.Space artSpace;
     private SpectrumView spectrum;
     private AudioCapture capture;
-    private VisBridge bridge;
     private boolean captureOn = false;
-    private boolean bridgeLive = false;
     private TextView captureStatus;
     private Runnable afterRecord;
     private MarqueeText title;
@@ -187,7 +185,6 @@ public class MainActivity extends Activity {
                 refreshCaptureStatus();
             }
         });
-        bridge = new VisBridge();
         applyVisSettings();
         applyArtScrim();
         updatePipParams();
@@ -200,25 +197,8 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         if (title != null) handler.post(tick);
-        startBridge();
     }
 
-    /** One VisBridge listener for the activity, restarted whenever the window comes back. */
-    private void startBridge() {
-        if (bridge == null || BuildVariant.VOID) return; // the Void test app is standalone
-        bridge.start(new VisBridge.Listener() {
-            @Override public void onBands(float[] bands) {
-                if (captureOn) return;
-                LocalPlayer lp = PrismService.player();
-                if (lp != null && lp.isPlaying() && lp.visualizerActive()) return;
-                spectrum.setBands(bands);
-            }
-            @Override public void onState(boolean connected) {
-                bridgeLive = connected;
-                refreshConnected();
-            }
-        });
-    }
 
     /** What feeds the spectrum right now: capture state in the standalone test app. */
     private void refreshCaptureStatus() {
@@ -236,7 +216,7 @@ public class MainActivity extends Activity {
 
     /** One source being live is enough to keep animating; both off saves the battery. */
     private void refreshConnected() {
-        if (spectrum != null) spectrum.setConnected(captureOn || bridgeLive);
+        if (spectrum != null) spectrum.setConnected(captureOn);
     }
 
     /**
@@ -293,7 +273,6 @@ public class MainActivity extends Activity {
         if (inPip) return;
         handler.removeCallbacks(tick);
         stopGlobalVisualizer();
-        if (bridge != null) bridge.stop();
         if (capture != null) capture.stop();
     }
 
@@ -302,7 +281,6 @@ public class MainActivity extends Activity {
         super.onDestroy();
         handler.removeCallbacksAndMessages(null);
         stopGlobalVisualizer();
-        if (bridge != null) bridge.stop();
         if (capture != null) capture.stop();
         // two threads per activity instance: without this every recreate() leaks them
         artPool.shutdownNow();
@@ -371,7 +349,6 @@ public class MainActivity extends Activity {
             // the system can enter PiP by itself (auto-enter): do what the manual
             // path does, and restart what onPause may already have stopped
             showPane(0);
-            startBridge();
             handler.removeCallbacks(tick);
             handler.post(tick);
         }
@@ -1902,14 +1879,12 @@ public class MainActivity extends Activity {
     private void update() {
         if (title == null) return;
         wirePlayer();
-        if (BuildVariant.VOID) {
-            // standalone test app: global-mix visualizer instead of VisBridge; our
-            // own player and the explicit capture take precedence (one slot)
-            LocalPlayer source = PrismService.player();
-            boolean ownSource = source != null && source.isPlaying() && source.visualizerActive();
-            if (captureOn || ownSource) stopGlobalVisualizer();
-            else startGlobalVisualizer();
-        }
+        // global-mix visualizer: any app's sound without the capture dialog; our
+        // own player and the explicit capture take precedence (one Visualizer slot)
+        LocalPlayer source = PrismService.player();
+        boolean ownSource = source != null && source.isPlaying() && source.visualizerActive();
+        if (captureOn || ownSource) stopGlobalVisualizer();
+        else startGlobalVisualizer();
         if (!controlsInit) {
             controlsInit = true;
             applyControlsMode();
