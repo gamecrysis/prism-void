@@ -1334,6 +1334,7 @@ public class MainActivity extends Activity {
                 prefs.edit().putBoolean("visLr", !code.equals("off")).apply();
                 if (!code.equals("off")) prefs.edit().putString("visLrCenter", code).apply();
                 applyVisSettings();
+                refreshSymLabels();
             });
             symFlow.addView(chipView, new ViewGroup.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
