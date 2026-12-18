@@ -63,6 +63,8 @@ public class LocalPlayer {
             if (mp.isPlaying()) mp.pause();
         } catch (Exception ignored) { }
         audio.abandonAudioFocusRequest(focusRequest);
+        // free the audio effect while paused: two Visualizers fight for one slot
+        detachVisualizer();
         state(PlaybackState.STATE_PAUSED);
     }
 
@@ -71,6 +73,7 @@ public class LocalPlayer {
         try {
             audio.requestAudioFocus(focusRequest);
             if (!mp.isPlaying()) mp.start();
+            attachVisualizer();
         } catch (Exception ignored) { }
         state(PlaybackState.STATE_PLAYING);
     }
