@@ -1217,7 +1217,6 @@ public class MainActivity extends Activity {
         playerCard.addView(toggleRow("showActions", "Кнопки плеера-источника", true));
         playerCard.addView(toggleRow("autoPip", "Авто-вход в PiP", false));
         playerCard.addView(toggleRow("hideControls", "Скрывать управление", false));
-        playerCard.addView(slider("visSmooth", "Плавность", 0.5f, 2.5f, 1f));
 
         colorCard = card(list, "Темы");
         colorCard.addView(sectionLabel("День/ночь"));
@@ -1228,11 +1227,9 @@ public class MainActivity extends Activity {
                 {"0", "Стандарт"}, {"1", "Радуга"}, {"2", "Holo"}, {"3", "Моно"},
                 {"4", "Неон"}, {"5", "Иридисцент"}}, "colorTheme", 0, v -> applyVisSettings()));
         colorCard.addView(sectionLabel("Распределение цвета"));
-        colorCard.addView(chipRow(new String[][]{
-                {"0", "По частоте"}, {"1", "Один цвет"}, {"2", "По позиции"}, {"4", "Инверсия"}}, v -> {
-            prefs.edit().putInt("colorMode", Integer.parseInt(v)).apply();
-            applyVisSettings();
-        }));
+        colorCard.addView(chipRowInt(new String[][]{
+                {"0", "По частоте"}, {"1", "Один цвет"}, {"2", "По позиции"}, {"4", "Инверсия"}},
+                "colorMode", 0, v -> applyVisSettings()));
         colorCard.addView(sectionLabel("Палитра"));
         FlowLayout palFlow = new FlowLayout(this, dp(8));
         for (int i = 0; i < PALETTE_NAMES.length; i++) {
@@ -1323,6 +1320,7 @@ public class MainActivity extends Activity {
         eqBox.addView(slider("eq3", "СВЧ", 0.5f, 2f, 1f));
         eqBox.addView(slider("eq4", "ВЧ", 0.5f, 2f, 1f));
         spectrumCard.addView(slider("visGamma", "Кривая", 0.5f, 1.5f, 1f));
+        spectrumCard.addView(slider("visSmooth", "Плавность", 0.5f, 2.5f, 1f));
         LinearLayout symBox = collapsible(spectrumCard, "Симметрия", true);
         symLabel = sectionLabel("Симметрия ↔");
         symBox.addView(symLabel);
@@ -1740,16 +1738,6 @@ public class MainActivity extends Activity {
         return scroll;
     }
 
-    private View chipRow(String[][] options, java.util.function.Consumer<String> onPick) {
-        FlowLayout flow = new FlowLayout(this, dp(8));
-        for (String[] opt : options) {
-            TextView chipView = chip(opt[1]);
-            chipView.setOnClickListener(v -> onPick.accept(opt[0]));
-            flow.addView(chipView, new ViewGroup.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        }
-        return flow;
-    }
 
     /** Same as chipRowInt, for preferences stored as strings. */
     private View chipRowStr(String[][] options, String prefKey, String def,
