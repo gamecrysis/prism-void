@@ -276,6 +276,14 @@ public class SpectrumView extends View {
         invalidate();
     }
 
+    /** Drops the picture to silence: nothing plays, so nothing should stay frozen. */
+    public void clearBands() {
+        java.util.Arrays.fill(target, 0);
+        java.util.Arrays.fill(smooth, 0);
+        java.util.Arrays.fill(peak, 0);
+        invalidate();
+    }
+
     /** Shows a value at once, no attack/release smoothing (for the tiny previews in settings). */
     public void setBandsInstant(float[] bands) {
         setBands(bands);

@@ -1928,6 +1928,9 @@ public class MainActivity extends Activity {
 
         boolean playing = ps != null && ps.getState() == PlaybackState.STATE_PLAYING;
         if (playBtnT != null) playBtnT.setPlaying(playing);
+        // paused and no other source: clear the frozen peaks instead of leaving them
+        LocalPlayer ownNow = PrismService.player();
+        if (!playing && !captureOn && (ownNow == null || !ownNow.isPlaying())) spectrum.clearBands();
         long acts = ps == null ? 0 : ps.getActions();
         if (prevBtn != null) prevBtn.setAlpha((acts & PlaybackState.ACTION_SKIP_TO_PREVIOUS) != 0 ? 1f : 0.3f);
         if (nextBtn != null) nextBtn.setAlpha((acts & PlaybackState.ACTION_SKIP_TO_NEXT) != 0 ? 1f : 0.3f);
