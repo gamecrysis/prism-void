@@ -314,6 +314,8 @@ public class MainActivity extends Activity {
     /** The system asks for PiP (gesture or the switch): prepare the window like the button does. */
     @Override
     public boolean onPictureInPictureRequested() {
+        // the gesture must respect the switch, otherwise PiP opens with it off
+        if (!prefs.getBoolean("autoPip", false)) return false;
         showPane(0);
         inPip = true;
         updatePipParams();
