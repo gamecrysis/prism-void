@@ -10,6 +10,7 @@ final class FftBands {
 
     private final float[] smooth = new float[BANDS];
     private float agcPeak = 0.25f;
+    private long lastNs;
 
     /** rawSampleRate is the Visualizer's samplingRate (milliHertz on most devices). */
     float[] fromFft(byte[] fft, int rawSampleRate) {
@@ -17,6 +18,10 @@ final class FftBands {
         int bins = fft.length / 2;
         if (bins < 4) return smooth.clone();
 
+        // time-based dynamics: the same feel whatever rate the frames arrive at
+        long now = System.nanoTime();
+        float dt = lastNs == 0 ? 0.033f : Math.min(0.2f, Math.max(0.005f, (now - lastNs) / 1e9f));
+        lastNs = now;
         float[] mags = new float[bins];
         mags[0] = Math.abs(fft[0]) / 128f;
         for (int k = 1; k < bins; k++) {
@@ -24,10 +29,10 @@ final class FftBands {
             float i = fft[2 * k + 1];
             mags[k] = (float) Math.hypot(r, i) / 128f;
         }
-        return mapToBands(mags, fft.length, sampleRateHz);
+        return mapToBands(mags, fft.length, sampleRateHz, dt);
     }
 
-    private float[] mapToBands(float[] mags, int fftLen, float sampleRateHz) {
+    private float[] mapToBands(float[] mags, int fftLen, float sampleRateHz, float dt) {
         double minFreq = 45.0;
         double maxFreq = Math.min(14000.0, (sampleRateHz / 2f) * 0.92);
         float[] raw = new float[BANDS];
@@ -55,15 +60,14 @@ final class FftBands {
             if (valLog > frameMax) frameMax = valLog;
         }
 
-        agcPeak = Math.max(0.18f, Math.max(agcPeak * 0.992f, frameMax));
+        agcPeak = Math.max(0.18f, Math.max(frameMax, agcPeak * (float) Math.exp(-dt / 0.9f)));
         float normScale = 1f / agcPeak;
         for (int b = 0; b < BANDS; b++) {
             float normalized = frameMax < 0.015f ? 0f
                     : Math.min(1f, Math.max(0f, raw[b] * normScale));
             float prev = smooth[b];
-            smooth[b] = normalized > prev
-                    ? prev + (normalized - prev) * 0.72f
-                    : prev + (normalized - prev) * 0.24f;
+            float k = 1f - (float) Math.exp(-dt / (normalized > prev ? 0.030f : 0.120f));
+            smooth[b] = prev + (normalized - prev) * k;
             if (smooth[b] < 0.005f) smooth[b] = 0f;
         }
         return smooth.clone();
