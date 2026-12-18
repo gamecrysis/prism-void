@@ -700,6 +700,7 @@ public class MainActivity extends Activity {
         spectrum.setEq(new float[]{prefs.getFloat("eq0", 1f), prefs.getFloat("eq1", 1f),
                 prefs.getFloat("eq2", 1f), prefs.getFloat("eq3", 1f), prefs.getFloat("eq4", 1f)});
         spectrum.setGamma(prefs.getFloat("visGamma", 1f));
+        spectrum.setSmoothing(prefs.getFloat("visSmooth", 1f));
         spectrum.setLrMirror(prefs.getBoolean("visLr", false));
         spectrum.setLrCenter(prefs.getString("visLrCenter", "high"));
         int pi = Math.max(0, Math.min(prefs.getInt("visPalette", 4), PALETTES.length - 1));
@@ -1216,6 +1217,7 @@ public class MainActivity extends Activity {
         playerCard.addView(toggleRow("showActions", "Кнопки плеера-источника", true));
         playerCard.addView(toggleRow("autoPip", "Авто-вход в PiP", false));
         playerCard.addView(toggleRow("hideControls", "Скрывать управление", false));
+        playerCard.addView(slider("visSmooth", "Плавность", 0.5f, 2.5f, 1f));
 
         colorCard = card(list, "Темы");
         colorCard.addView(sectionLabel("День/ночь"));
@@ -1537,7 +1539,7 @@ public class MainActivity extends Activity {
     private static final String[] PRESET_KEYS = {"visStyle", "colorTheme", "visPalette", "layerPlace",
             "layerStyle", "layerAlpha", "layerBright", "layerSat", "layerReflMode", "layerReflCount",
             "reflMode", "reflWhere", "reflCount", "reflAlpha", "visSymmetry", "visLr", "visLrCenter",
-            "visDensity", "visGain", "visGamma", "eq0", "eq1", "eq2", "eq3", "eq4", "haloMode", "haloTheme", "visRepeat", "colorMode"};
+            "visDensity", "visGain", "visGamma", "visSmooth", "eq0", "eq1", "eq2", "eq3", "eq4", "haloMode", "haloTheme", "visRepeat", "colorMode"};
 
     /** Saves the current look into a slot; missing values clear the slot's entry. */
     private void savePreset(int slot) {

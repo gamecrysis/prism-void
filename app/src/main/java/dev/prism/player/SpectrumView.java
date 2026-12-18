@@ -94,6 +94,14 @@ public class SpectrumView extends View {
     private static final float RELEASE_TAU = 0.084f;  // s, how fast it falls back
     private static final float PEAK_FALL_PER_SEC = 0.72f;
 
+    private float smoothing = 1f;
+
+    /** >1 smoother and slower, <1 snappier: how fast the envelope follows the signal. */
+    public void setSmoothing(float s) {
+        smoothing = Math.max(0.2f, Math.min(4f, s));
+        invalidate();
+    }
+
     private int repeat = 1;
     public void setRepeat(int r) { repeat = Math.max(1, Math.min(4, r)); invalidate(); }
 
@@ -291,8 +299,8 @@ public class SpectrumView extends View {
         lastFrameNs = now;
         frameDt = dt;
         // separate attack and release, taus chosen to match the old 60 Hz feel (0.5 / 0.18)
-        float attack = 1f - (float) Math.exp(-dt / ATTACK_TAU);
-        float release = 1f - (float) Math.exp(-dt / RELEASE_TAU);
+        float attack = 1f - (float) Math.exp(-dt / (ATTACK_TAU * smoothing));
+        float release = 1f - (float) Math.exp(-dt / (RELEASE_TAU * smoothing));
 
         if (colorTheme == 2) {
             // Holo drifts its hue slowly; the geometry still comes from the audio only
